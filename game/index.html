@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Malam Membatik — A Batik Workshop Tale</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene" width="1280" height="720"></canvas>
+  <div id="topbar">
+    <div id="gametitle">MALAM MEMBATIK</div>
+    <div id="objective">Tujuan: beri pola pada kain putih</div>
+    <div id="stagedots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  </div>
+  <div id="hoverlabel" class="hidden"></div>
+  <div id="dialogue">
+    <div id="speaker">Ningrum</div>
+    <div id="dlgtext"></div>
+    <div id="dlgnext">klik untuk lanjut ▸</div>
+  </div>
+  <div id="inventory"><span id="invlabel">Tas Ningrum</span><div id="slots"></div></div>
+  <div id="startoverlay" class="overlay">
+    <div class="panel">
+      <h1>MALAM MEMBATIK</h1>
+      <p class="tagline">A Batik Workshop Tale — sebuah petualangan klik di sanggar batik Yogyakarta, saat senja turun.</p>
+      <p>Pak Darma memesan sehelai batik untuk hadiah pernikahan anaknya — dan ia datang malam ini juga.
+      Bantu Ningrum menyelesaikan kain itu: <b>malamkan pola</b>, <b>celup ke nila</b>, <b>jemur</b>, lalu <b>serahkan</b>.</p>
+      <p class="howto">Klik benda untuk berjalan ke sana dan menggunakannya. Arahkan kursor ke benda untuk melihat apa yang bisa dilakukan. Tombol 1 / 2 memilih benda di tas, M mematikan suara, R mengulang dari awal.</p>
+      <button id="startbtn">Mulai membatik</button>
+    </div>
+  </div>
+  <div id="winoverlay" class="overlay hidden">
+    <div class="panel">
+      <h1>SELESAI!</h1>
+      <p class="tagline">Batik parang nila itu terjual — 350 ribu rupiah, dan senyum Pak Darma tak ternilai harganya.</p>
+      <p>Ningrum menutup sanggar malam ini dengan hati ringan. Kucing Kembang sudah tidur di atas kain perca. Besok, ada kain baru lagi.</p>
+      <button id="againbtn">Main lagi</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
