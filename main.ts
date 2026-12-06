@@ -2,7 +2,7 @@
 // Copies game/ and screenshots/ into the output directory and writes
 // /output/dossier.json with buildDossier from vendor/makefun-game.ts.
 // Run locally with MAKEFUN_OUTPUT_DIR=out node main.ts, then inspect out/.
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -47,6 +47,18 @@ function checkGame(): void {
   walkGame(gameDir, { entries: 0, bytes: 0 });
 }
 
+function readMagic(full: string, n: number): Buffer {
+  return readFileSync(full).subarray(0, n);
+}
+
+function checkShotMagic(name: string, full: string): void {
+  const head = readMagic(full, 8);
+  const isJpeg = head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+  const isPng = head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
+    && head[4] === 0x0d && head[5] === 0x0a && head[6] === 0x1a && head[7] === 0x0a;
+  if (!isJpeg && !isPng) abort('screenshots/' + name + ' has no JPEG/PNG magic bytes');
+}
+
 function checkShots(): void {
   const dir = join(here, 'screenshots');
   if (!existsSync(dir)) abort('screenshots/ is missing');
@@ -60,6 +72,25 @@ function checkShots(): void {
     if (!info.isFile()) abort('screenshots/' + name + ' is not a file');
     if (info.size > CAPS.shotMaxBytes) abort('screenshots/' + name + ' is over 256 KiB');
     if (!/\.(png|jpe?g)$/i.test(name)) abort('screenshots/' + name + ' is not PNG/JPEG');
+    checkShotMagic(name, full);
+  }
+}
+
+function verifyOutput(out: string): void {
+  const dossierPath = join(out, 'dossier.json');
+  const raw = readFileSync(dossierPath, 'utf8');
+  if (Buffer.byteLength(raw) > 1572864) abort('dossier.json is over 1.5 MiB');
+  const parsed = JSON.parse(raw) as { images?: unknown[]; schema?: unknown };
+  if (parsed.schema !== 'makefun/dossier/v1') abort('dossier.json has an unexpected schema');
+  if (!Array.isArray(parsed.images) || parsed.images.length < 3) {
+    abort('dossier.json lists fewer than 3 screenshots');
+  }
+  const srcCount = { entries: 0, bytes: 0 };
+  walkGame(join(here, 'game'), srcCount);
+  const copiedCount = { entries: 0, bytes: 0 };
+  walkGame(join(out, 'game'), copiedCount);
+  if (copiedCount.entries !== srcCount.entries || copiedCount.bytes !== srcCount.bytes) {
+    abort('copied game/ does not match source game/');
   }
 }
 
@@ -80,4 +111,5 @@ const dossier = buildDossier(out, {
   game_path_max_bytes: CAPS.gamePathMaxBytes,
 });
 writeFileSync(join(out, 'dossier.json'), dossier);
+verifyOutput(out);
 console.log('malam-membatik: wrote ' + join(out, 'dossier.json'));
